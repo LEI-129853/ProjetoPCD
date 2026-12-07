@@ -1,65 +1,51 @@
 package iscot.client;
 
-import java.awt.BorderLayout;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import java.util.Arrays;
+import java.util.List;
 
-import iscot.client.gui.HistoryPanel;
+import javax.swing.JComponent;
+
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
 import iscot.events.AreaLightingOrderEvent;
+import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-public class Light {
+/**
+ * Atuador de iluminação: executa AreaLightingOrderEvent da sua área.
+ * Execução: java iscot.client.Light IP PORTO Area
+ */
+public class Light extends Actuator {
 
-	private final Areas area;
 	private final LightIcon luz = new LightIcon();
-	private final HistoryPanel historico = new HistoryPanel();
 
 	public Light(Areas area) {
-		this.area = area;
-
-		JFrame janela = new JFrame("Luz em " + area);
-		janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-		JPanel painel = new JPanel(new BorderLayout());
-		painel.add(luz, BorderLayout.CENTER);
-		painel.add(historico, BorderLayout.SOUTH);
-
-		janela.setContentPane(painel);
-		janela.setLocation(600, 400);
-		janela.pack();
-		janela.setVisible(true);
+		super(area);
 	}
 
-	public void aplicarOrdem(HighLevelOrderEvent ordem) {
-		if (ordem.getArea() != area) {
-			return;
-		}
-		if (ordem instanceof AreaLightingOrderEvent) {
-			AreaLightingOrderEvent o = (AreaLightingOrderEvent) ordem;
-			luz.setLigada(o.isLigar());
-			historico.adicionar(o.isLigar() ? "Lâmpada ligada" : "Lâmpada desligada");
-		}
+	@Override
+	protected String nome() { return "Luz"; }
+
+	@Override
+	protected JComponent componente() { return luz; }
+
+	@Override
+	protected List<Class<? extends Event>> ordensDeInteresse() {
+		return Arrays.asList(AreaLightingOrderEvent.class);
 	}
 
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
+	@Override
+	protected String executar(HighLevelOrderEvent ordem) {
+		if (!(ordem instanceof AreaLightingOrderEvent)) {
+			return "ordem não suportada pela luz";
 		}
-		Areas area = Utils.lerArea(args[2]);
-		if (area == null) return;
+		AreaLightingOrderEvent o = (AreaLightingOrderEvent) ordem;
+		luz.setLigada(o.isLigar());
+		historico.adicionar(o.isLigar() ? "Lâmpada ligada" : "Lâmpada desligada");
+		return null;
+	}
 
-		Light light = new Light(area);
-
-		Thread.sleep(3000);
-		light.aplicarOrdem(new AreaLightingOrderEvent(area, true));
-
-		Thread.sleep(3000);
-		light.aplicarOrdem(new AreaLightingOrderEvent(Areas.Garden, false));
-
-		Thread.sleep(3000);
-		light.aplicarOrdem(new AreaLightingOrderEvent(area, false));
+	public static void main(String[] args) {
+		arrancar(args, Light::new);
 	}
 }

@@ -1,65 +1,51 @@
 package iscot.client;
 
-import java.awt.BorderLayout;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import java.util.Arrays;
+import java.util.List;
 
-import iscot.client.gui.HistoryPanel;
+import javax.swing.JComponent;
+
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
 import iscot.events.AreaVentilationOrderEvent;
+import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-public class Ventilator {
+/**
+ * Atuador de ventilação: executa AreaVentilationOrderEvent da sua área.
+ * Execução: java iscot.client.Ventilator IP PORTO Area
+ */
+public class Ventilator extends Actuator {
 
-	private final Areas area;
 	private final VentilatorIcon ventilador = new VentilatorIcon();
-	private final HistoryPanel historico = new HistoryPanel();
 
 	public Ventilator(Areas area) {
-		this.area = area;
-
-		JFrame janela = new JFrame("Ventilador em " + area);
-		janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-		JPanel painel = new JPanel(new BorderLayout());
-		painel.add(ventilador, BorderLayout.CENTER);
-		painel.add(historico, BorderLayout.SOUTH);
-
-		janela.setContentPane(painel);
-		janela.setLocation(600, 400);
-		janela.pack();
-		janela.setVisible(true);
+		super(area);
 	}
 
-	public void aplicarOrdem(HighLevelOrderEvent ordem) {
-		if (ordem.getArea() != area) {
-			return;
-		}
-		if (ordem instanceof AreaVentilationOrderEvent) {
-			AreaVentilationOrderEvent o = (AreaVentilationOrderEvent) ordem;
-			ventilador.setLigado(o.isLigar());
-			historico.adicionar(o.isLigar() ? "Ventilação ligada" : "Ventilação desligada");
-		}
+	@Override
+	protected String nome() { return "Ventilador"; }
+
+	@Override
+	protected JComponent componente() { return ventilador; }
+
+	@Override
+	protected List<Class<? extends Event>> ordensDeInteresse() {
+		return Arrays.asList(AreaVentilationOrderEvent.class);
 	}
 
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
+	@Override
+	protected String executar(HighLevelOrderEvent ordem) {
+		if (!(ordem instanceof AreaVentilationOrderEvent)) {
+			return "ordem não suportada pelo ventilador";
 		}
-		Areas area = Utils.lerArea(args[2]);
-		if (area == null) return;
+		AreaVentilationOrderEvent o = (AreaVentilationOrderEvent) ordem;
+		ventilador.setLigado(o.isLigar());
+		historico.adicionar(o.isLigar() ? "Ventilação ligada" : "Ventilação desligada");
+		return null;
+	}
 
-		Ventilator ventilator = new Ventilator(area);
-
-		Thread.sleep(3000);
-		ventilator.aplicarOrdem(new AreaVentilationOrderEvent(area, true));
-
-		Thread.sleep(3000);
-		ventilator.aplicarOrdem(new AreaVentilationOrderEvent(Areas.Garden, false));
-
-		Thread.sleep(3000);
-		ventilator.aplicarOrdem(new AreaVentilationOrderEvent(area, false));
+	public static void main(String[] args) {
+		arrancar(args, Ventilator::new);
 	}
 }
