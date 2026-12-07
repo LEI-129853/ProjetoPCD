@@ -72,6 +72,14 @@ public class SensorControl extends JPanel {
             Math.max(1, numeroPassos / 4)
         );
         slider.setPaintTicks(true);
+        // etiquetas com os valores reais (e não o número do passo)
+        java.util.Hashtable<Integer, javax.swing.JComponent> etiquetas = new java.util.Hashtable<>();
+        int espaco = Math.max(1, numeroPassos / 4);
+        for (int i = 0; i <= numeroPassos; i += espaco) {
+            double v = minimo + i * passo;
+            etiquetas.put(i, new JLabel(v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v)));
+        }
+        slider.setLabelTable(etiquetas);
         slider.setPaintLabels(true);
 
         valorLabel = new JLabel("", SwingConstants.CENTER);

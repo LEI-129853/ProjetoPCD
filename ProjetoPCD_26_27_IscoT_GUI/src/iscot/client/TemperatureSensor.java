@@ -1,52 +1,16 @@
 package iscot.client;
 
-import java.awt.BorderLayout;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-
-import iscot.client.gui.SensorControl;
-import iscot.enums.Areas;
-import iscot.events.SensorEvent;
 import iscot.events.TemperatureSensorEvent;
 
+/**
+ * Sensor: publica TemperatureSensorEvent no tópico SENSOR sempre que o slider muda.
+ * Execução: java iscot.client.TemperatureSensor IP PORTO Area
+ */
 public class TemperatureSensor {
 
-	private static void publicar(SensorEvent evento) {
-		System.out.println("Publicado: " + evento);
-	}
-	
 	public static void main(String[] args) {
-		if(args.length!=3) {
-			System.err.println("Invalid arguments!");
-		}
-		else {
-			// TODO connect to the server
-
-			// TODO register with the server
-			Areas area = Utils.lerArea(args[2]);
-			   if (area == null) return;
-			
-
-			JFrame janela = new JFrame("Temperatura em "+area);
-			janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-			
-			JPanel painel=new JPanel();
-			painel.setLayout(new BorderLayout());
-			SensorControl sensorControl= new SensorControl("🌡", "Temperatura - " + area, "°C",
-					-10, 50, 1, 20,
-				    valor -> { publicar(new TemperatureSensorEvent(area, valor));
-				    });
-			painel.add(sensorControl,BorderLayout.CENTER);
-			janela.setContentPane(painel);
-			janela.setLocation(600, 400);
-			janela.setMinimumSize(janela.getSize());
-			janela.pack();
-			janela.setVisible(true);
-			
-		}
-
+		SensorClient.executar(args, "Termómetro", "🌡", "Temperatura", "°C",
+				-10, 50, 0.5, 20,
+				(area, valor) -> new TemperatureSensorEvent(area, valor));
 	}
-
 }
