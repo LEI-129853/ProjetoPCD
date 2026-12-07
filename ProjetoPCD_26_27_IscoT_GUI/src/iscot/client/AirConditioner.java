@@ -1,69 +1,77 @@
 package iscot.client;
 
-import java.awt.BorderLayout;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.swing.JComponent;
 
 import iscot.client.gui.ACIcon;
-import iscot.client.gui.HistoryPanel;
 import iscot.enums.AirConditioningMode;
 import iscot.enums.Areas;
 import iscot.events.AreaTemperatureOrderEvent;
+import iscot.events.AreaVentilationOrderEvent;
+import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-public class AirConditioner {
+/**
+ * Ar condicionado. Executa:
+ *  - AreaTemperatureOrderEvent: muda para o modo pedido (Frio, Aquecimento, Desligado...);
+ *  - AreaVentilationOrderEvent: passa a modo Ventilação, mas APENAS se não estiver
+ *    a aquecer ou a arrefecer (enunciado, 1.2). Se estiver, responde NOK.
+ * Execução: java iscot.client.AirConditioner IP PORTO Area
+ */
+public class AirConditioner extends Actuator {
 
-	private final Areas area;
 	private final ACIcon ac = new ACIcon();
-	private final HistoryPanel historico = new HistoryPanel();
 
 	public AirConditioner(Areas area) {
-		this.area = area;
-
-		JFrame janela = new JFrame("Ar condicionado em " + area);
-		janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-		JPanel painel = new JPanel(new BorderLayout());
-		painel.add(ac, BorderLayout.CENTER);
-		painel.add(historico, BorderLayout.SOUTH);
-
-		janela.setContentPane(painel);
-		janela.setLocation(600, 400);
-		janela.pack();
-		janela.setVisible(true);
+		super(area);
 	}
 
-	public void aplicarOrdem(HighLevelOrderEvent ordem) {
-		if (ordem.getArea() != area) {
-			return;
-		}
+	@Override
+	protected String nome() { return "Ar condicionado"; }
+
+	@Override
+	protected JComponent componente() { return ac; }
+
+	@Override
+	protected List<Class<? extends Event>> ordensDeInteresse() {
+		return Arrays.asList(AreaTemperatureOrderEvent.class, AreaVentilationOrderEvent.class);
+	}
+
+	@Override
+	protected String executar(HighLevelOrderEvent ordem) {
 		if (ordem instanceof AreaTemperatureOrderEvent) {
-			AreaTemperatureOrderEvent o = (AreaTemperatureOrderEvent) ordem;
-			ac.setModo(o.getModo());
-			historico.adicionar("AC: " + o.getModo());
+			AirConditioningMode modo = ((AreaTemperatureOrderEvent) ordem).getModo();
+			mudarModo(modo);
+			return null;
 		}
+		if (ordem instanceof AreaVentilationOrderEvent) {
+			boolean ligar = ((AreaVentilationOrderEvent) ordem).isLigar();
+			AirConditioningMode atual = ac.getModo();
+			if (ligar) {
+				if (atual == AirConditioningMode.Frio || atual == AirConditioningMode.Aquecimento) {
+					historico.adicionar("Ventilação recusada (AC em " + atual + ")");
+					return "AC em modo " + atual + ", ventilação não aplicada";
+				}
+				mudarModo(AirConditioningMode.Ventilação);
+			} else if (atual == AirConditioningMode.Ventilação) {
+				mudarModo(AirConditioningMode.Desligado);
+			}
+			return null;
+		}
+		return "ordem não suportada pelo ar condicionado";
 	}
 
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
+	private void mudarModo(AirConditioningMode modo) {
+		if (ac.getModo() == modo) {
+			return; // já está nesse modo
 		}
-		Areas area = Utils.lerArea(args[2]);
-		if (area == null) return;
+		ac.setModo(modo);
+		historico.adicionar(modo == AirConditioningMode.Desligado ? "AC desligado" : "AC em modo " + modo);
+	}
 
-		AirConditioner airConditioner = new AirConditioner(area);
-
-		Thread.sleep(3000);
-		airConditioner.aplicarOrdem(new AreaTemperatureOrderEvent(area, AirConditioningMode.Frio));
-
-		Thread.sleep(3000);
-		airConditioner.aplicarOrdem(new AreaTemperatureOrderEvent(Areas.Garden, AirConditioningMode.Aquecimento));
-
-		Thread.sleep(3000);
-		airConditioner.aplicarOrdem(new AreaTemperatureOrderEvent(area, AirConditioningMode.Aquecimento));
-
-		Thread.sleep(3000);
-		airConditioner.aplicarOrdem(new AreaTemperatureOrderEvent(area, AirConditioningMode.Desligado));
+	public static void main(String[] args) {
+		arrancar(args, AirConditioner::new);
 	}
 }
