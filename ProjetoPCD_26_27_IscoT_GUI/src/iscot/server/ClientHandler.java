@@ -121,6 +121,10 @@ public class ClientHandler extends Thread {
 	private void tratar(Object recebido) throws InterruptedException {
 		if (recebido instanceof ReceptionConfirmationMessage) {
 			tratarConfirmacao((ReceptionConfirmationMessage) recebido);
+		} else if (recebido instanceof Event && ((Event) recebido).getArea() != area) {
+			// um cliente só publica eventos da área com que se registou
+			server.log("Evento ignorado de #" + deviceId + " (registado em " + area
+					+ ", evento para " + ((Event) recebido).getArea() + "): " + recebido);
 		} else if (tipo == Type.SENSOR && recebido instanceof SensorEvent) {
 			server.publicar((Event) recebido, Type.SENSOR, deviceId);
 		} else if (tipo == Type.DECIDER && recebido instanceof HighLevelOrderEvent) {

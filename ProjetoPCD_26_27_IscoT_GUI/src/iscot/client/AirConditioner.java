@@ -16,6 +16,7 @@ import iscot.events.HighLevelOrderEvent;
 /**
  * Ar condicionado. Executa:
  *  - AreaTemperatureOrderEvent: muda para o modo pedido (Frio, Aquecimento, Desligado...);
+ *    se for Desligado e o ar ainda estiver húmido, volta ao modo Ventilação;
  *  - AreaVentilationOrderEvent: passa a modo Ventilação, mas APENAS se não estiver
  *    a aquecer ou a arrefecer (enunciado, 1.2). Se estiver, responde NOK.
  * Execução: java iscot.client.AirConditioner IP PORTO Area
@@ -23,6 +24,13 @@ import iscot.events.HighLevelOrderEvent;
 public class AirConditioner extends Actuator {
 
 	private final ACIcon ac = new ACIcon();
+
+	/**
+	 * Última ordem de ventilação recebida (o ar está húmido?). Só é usada pela
+	 * thread de receção, por isso não precisa de sincronização. Serve para o AC
+	 * voltar a ventilar quando deixa de aquecer ou arrefecer e o ar continua húmido.
+	 */
+	private boolean ventilacaoPedida = false;
 
 	public AirConditioner(Areas area) {
 		super(area);
@@ -43,11 +51,17 @@ public class AirConditioner extends Actuator {
 	protected String executar(HighLevelOrderEvent ordem) {
 		if (ordem instanceof AreaTemperatureOrderEvent) {
 			AirConditioningMode modo = ((AreaTemperatureOrderEvent) ordem).getModo();
-			mudarModo(modo);
+			if (modo == AirConditioningMode.Desligado && ventilacaoPedida) {
+				// deixou de aquecer/arrefecer, mas o ar continua húmido: volta a ventilar
+				mudarModo(AirConditioningMode.Ventilação);
+			} else {
+				mudarModo(modo);
+			}
 			return null;
 		}
 		if (ordem instanceof AreaVentilationOrderEvent) {
 			boolean ligar = ((AreaVentilationOrderEvent) ordem).isLigar();
+			ventilacaoPedida = ligar;
 			AirConditioningMode atual = ac.getModo();
 			if (ligar) {
 				if (atual == AirConditioningMode.Frio || atual == AirConditioningMode.Aquecimento) {

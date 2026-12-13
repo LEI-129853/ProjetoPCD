@@ -82,7 +82,6 @@ public class ServerConnection {
 				aoDesligar.run();
 			}
 		}, "Rececao-#" + deviceId);
-		rececao.setDaemon(true);
 		rececao.start();
 	}
 
