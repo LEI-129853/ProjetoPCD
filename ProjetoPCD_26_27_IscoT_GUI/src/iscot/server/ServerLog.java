@@ -13,11 +13,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 
-/**
- * Registo do servidor: escreve sempre na consola e, se houver ambiente
- * gráfico, também numa janela simples de monitorização (opcional no
- * enunciado/slides). Pode ser chamado de qualquer thread.
- */
 public class ServerLog {
 
 	private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");

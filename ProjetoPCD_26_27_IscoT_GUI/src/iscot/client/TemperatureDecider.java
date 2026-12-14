@@ -7,11 +7,6 @@ import iscot.events.HighLevelOrderEvent;
 import iscot.events.SensorEvent;
 import iscot.events.TemperatureSensorEvent;
 
-/**
- * Decisor de temperatura: abaixo de 18 °C manda aquecer, acima de 25 °C
- * manda arrefecer, entre os dois desliga o ar condicionado.
- * Execução: java iscot.client.TemperatureDecider IP PORTO Area
- */
 public class TemperatureDecider extends Decider {
 
 	public static final double MINIMO = 18;

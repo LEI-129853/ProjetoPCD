@@ -11,10 +11,6 @@ import iscot.events.AreaLightingOrderEvent;
 import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-/**
- * Atuador de iluminação: executa AreaLightingOrderEvent da sua área.
- * Execução: java iscot.client.Light IP PORTO Area
- */
 public class Light extends Actuator {
 
 	private final LightIcon luz = new LightIcon();
@@ -24,10 +20,14 @@ public class Light extends Actuator {
 	}
 
 	@Override
-	protected String nome() { return "Luz"; }
+	protected String nome() {
+		return "Luz";
+	}
 
 	@Override
-	protected JComponent componente() { return luz; }
+	protected JComponent componente() {
+		return luz;
+	}
 
 	@Override
 	protected List<Class<? extends Event>> ordensDeInteresse() {

@@ -6,12 +6,7 @@ import iscot.events.HighLevelOrderEvent;
 import iscot.events.HumiditySensorEvent;
 import iscot.events.SensorEvent;
 
-/**
- * Decisor de ventilação: com o ar húmido (acima de 70%) manda ligar a
- * ventilação; caso contrário manda desligá-la. Os atuadores de AC só
- * cumprem se não estiverem a aquecer ou a arrefecer.
- * Execução: java iscot.client.VentilationDecider IP PORTO Area
- */
+
 public class VentilationDecider extends Decider {
 
 	public static final double LIMITE_HUMIDADE = 70;

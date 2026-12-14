@@ -13,13 +13,6 @@ import iscot.events.AreaVentilationOrderEvent;
 import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-/**
- * Ar condicionado. Executa:
- *  - AreaTemperatureOrderEvent: muda para o modo pedido (Frio, Aquecimento, Desligado...);
- *  - AreaVentilationOrderEvent: passa a modo Ventilação, mas APENAS se não estiver
- *    a aquecer ou a arrefecer (enunciado, 1.2). Se estiver, responde NOK.
- * Execução: java iscot.client.AirConditioner IP PORTO Area
- */
 public class AirConditioner extends Actuator {
 
 	private final ACIcon ac = new ACIcon();
@@ -29,10 +22,14 @@ public class AirConditioner extends Actuator {
 	}
 
 	@Override
-	protected String nome() { return "Ar condicionado"; }
+	protected String nome() {
+		return "Ar condicionado";
+	}
 
 	@Override
-	protected JComponent componente() { return ac; }
+	protected JComponent componente() {
+		return ac;
+	}
 
 	@Override
 	protected List<Class<? extends Event>> ordensDeInteresse() {
@@ -65,7 +62,7 @@ public class AirConditioner extends Actuator {
 
 	private void mudarModo(AirConditioningMode modo) {
 		if (ac.getModo() == modo) {
-			return; // já está nesse modo
+			return;
 		}
 		ac.setModo(modo);
 		historico.adicionar(modo == AirConditioningMode.Desligado ? "AC desligado" : "AC em modo " + modo);

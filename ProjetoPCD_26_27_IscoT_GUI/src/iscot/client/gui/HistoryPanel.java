@@ -5,10 +5,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 
-/**
- * Lista de ações com hora, no formato "Lâmpada desligada - HH:MM:SS".
- * adicionar() pode ser chamado de qualquer thread (usa invokeLater).
- */
 public class HistoryPanel extends JPanel {
 
 	private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");

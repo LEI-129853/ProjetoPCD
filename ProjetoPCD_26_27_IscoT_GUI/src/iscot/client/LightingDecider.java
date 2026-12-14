@@ -6,11 +6,6 @@ import iscot.events.HighLevelOrderEvent;
 import iscot.events.LightSensorEvent;
 import iscot.events.SensorEvent;
 
-/**
- * Decisor de iluminação: com pouca luz (abaixo de 500 lux, como nos slides do
- * projeto) manda acender as luzes da área; caso contrário manda apagá-las.
- * Execução: java iscot.client.LightingDecider IP PORTO Area
- */
 public class LightingDecider extends Decider {
 
 	public static final double LIMITE_LUX = 500;

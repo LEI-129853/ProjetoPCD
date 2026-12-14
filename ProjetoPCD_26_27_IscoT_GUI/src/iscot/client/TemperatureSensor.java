@@ -2,10 +2,7 @@ package iscot.client;
 
 import iscot.events.TemperatureSensorEvent;
 
-/**
- * Sensor: publica TemperatureSensorEvent no tópico SENSOR sempre que o slider muda.
- * Execução: java iscot.client.TemperatureSensor IP PORTO Area
- */
+
 public class TemperatureSensor {
 
 	public static void main(String[] args) {

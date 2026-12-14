@@ -15,14 +15,6 @@ import iscot.client.TemperatureSensor;
 import iscot.client.VentilationDecider;
 import iscot.client.Ventilator;
 
-/**
- * Ponto de entrada único, como no enunciado:
- *   java iscot.Launcher IP PORTO AreaDispositivo TipoDispositivo
- *
- * TipoDispositivo: LightSensor, HumiditySensor, TemperatureSensor,
- * GroundMoistureSensor, LightingDecider, VentilationDecider, IrrigationDecider,
- * TemperatureDecider, Light, Ventilator, Irrigation, AirConditioner.
- */
 public class Launcher {
 
 	public static void main(String[] args) {

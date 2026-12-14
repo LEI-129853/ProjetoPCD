@@ -15,28 +15,21 @@ import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.SensorEvent;
 
-/**
- * Código comum aos quatro sensores: liga-se ao servidor como SENSOR,
- * mostra o slider e publica um SensorEvent sempre que o valor muda
- * (e uma vez no arranque, com o valor inicial).
- */
 public class SensorClient {
-
-	/** Cria o evento concreto (LightSensorEvent, ...) a partir da área e do valor. */
 	public interface FabricaEvento {
 		SensorEvent criar(Areas area, double valor);
 	}
 
-	public static void executar(String[] args, String titulo, String icone, String nome,
-			String unidade, double minimo, double maximo, double passo, double inicial,
-			FabricaEvento fabrica) {
+	public static void executar(String[] args, String titulo, String icone, String nome, String unidade, double minimo,
+			double maximo, double passo, double inicial, FabricaEvento fabrica) {
 		if (args.length != 3) {
 			System.err.println("Uso: IP PORTO Area");
 			return;
 		}
 		int porto = Utils.lerPorto(args[1]);
 		Areas area = Utils.lerArea(args[2]);
-		if (porto < 0 || area == null) return;
+		if (porto < 0 || area == null)
+			return;
 
 		ServerConnection ligacao;
 		try {
@@ -47,7 +40,8 @@ public class SensorClient {
 		}
 		int id = ligacao.getDeviceId();
 		System.out.println(titulo + " registado com o ID #" + id);
-		ligacao.iniciarRececao(evento -> { }, () -> System.err.println("Ligação ao servidor perdida."));
+		ligacao.iniciarRececao(evento -> {
+		}, () -> System.err.println("Ligação ao servidor perdida."));
 
 		SwingUtilities.invokeLater(() -> {
 			JFrame janela = new JFrame(titulo + " em " + area + " (#" + id + ")");
@@ -60,9 +54,8 @@ public class SensorClient {
 			});
 
 			JPanel painel = new JPanel(new BorderLayout());
-			SensorControl controlo = new SensorControl(icone, nome + " - " + area, unidade,
-					minimo, maximo, passo, inicial,
-					valor -> publicar(ligacao, fabrica.criar(area, valor)));
+			SensorControl controlo = new SensorControl(icone, nome + " - " + area, unidade, minimo, maximo, passo,
+					inicial, valor -> publicar(ligacao, fabrica.criar(area, valor)));
 			painel.add(controlo, BorderLayout.CENTER);
 
 			janela.setContentPane(painel);
@@ -70,7 +63,6 @@ public class SensorClient {
 			janela.setLocation(posicao(id));
 			janela.setVisible(true);
 
-			// leitura inicial, para os decisores conhecerem logo o estado
 			publicar(ligacao, fabrica.criar(area, controlo.getValor()));
 		});
 	}
@@ -84,7 +76,6 @@ public class SensorClient {
 		}
 	}
 
-	/** Espalha as janelas pelo ecrã conforme o ID do dispositivo. */
 	static java.awt.Point posicao(int id) {
 		int i = (id - 1) % 12;
 		return new java.awt.Point(10 + (i % 4) * 430, 10 + (i / 4) * 330);

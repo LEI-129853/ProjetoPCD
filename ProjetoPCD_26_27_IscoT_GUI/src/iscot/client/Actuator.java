@@ -21,14 +21,6 @@ import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 import iscot.events.ReceptionConfirmationMessage;
 
-/**
- * Código comum aos atuadores (Light, Ventilator, Irrigation, AirConditioner).
- *
- * Liga-se ao servidor como ACTUATOR, subscrevendo as ordens da sua área.
- * Cada ordem recebida é aplicada com aplicarOrdem() e, no fim, o atuador
- * envia uma ReceptionConfirmationMessage (OK se executou, NOK se não).
- * Cada ação fica no histórico com a hora.
- */
 public abstract class Actuator {
 
 	protected final Areas area;
@@ -39,22 +31,14 @@ public abstract class Actuator {
 		this.area = area;
 	}
 
-	/** Nome do dispositivo para o título da janela, p.ex. "Luz". */
 	protected abstract String nome();
 
-	/** Componente gráfico que mostra o estado do dispositivo. */
 	protected abstract JComponent componente();
 
-	/** Classes de ordens que este atuador sabe executar. */
 	protected abstract List<Class<? extends Event>> ordensDeInteresse();
 
-	/**
-	 * Executa uma ordem da área deste atuador.
-	 * @return null se foi executada (OK) ou o motivo pelo qual não foi (NOK)
-	 */
 	protected abstract String executar(HighLevelOrderEvent ordem);
 
-	/** Filtra pela área e executa. Devolve null (OK) ou o motivo (NOK). */
 	public String aplicarOrdem(HighLevelOrderEvent ordem) {
 		if (ordem.getArea() != area) {
 			return "ordem para outra área (" + ordem.getArea() + ")";
@@ -62,7 +46,6 @@ public abstract class Actuator {
 		return executar(ordem);
 	}
 
-	/** Chamado pela thread de receção para cada evento vindo do servidor. */
 	private void receber(Event evento) {
 		if (!(evento instanceof HighLevelOrderEvent)) {
 			return;
@@ -71,8 +54,7 @@ public abstract class Actuator {
 		String motivo = aplicarOrdem(ordem);
 		ConfirmationStatus estado = (motivo == null) ? ConfirmationStatus.OK : ConfirmationStatus.NOK;
 		try {
-			ligacao.enviar(new ReceptionConfirmationMessage(ordem, ligacao.getDeviceId(), area,
-					estado, motivo));
+			ligacao.enviar(new ReceptionConfirmationMessage(ordem, ligacao.getDeviceId(), area, estado, motivo));
 		} catch (IOException e) {
 			historico.adicionar("Erro a confirmar ordem");
 		}
@@ -100,11 +82,9 @@ public abstract class Actuator {
 			janela.setVisible(true);
 		});
 
-		ligacao.iniciarRececao(this::receber,
-				() -> historico.adicionar("Ligação ao servidor perdida"));
+		ligacao.iniciarRececao(this::receber, () -> historico.adicionar("Ligação ao servidor perdida"));
 	}
 
-	/** Usado no main de cada atuador: valida os argumentos, cria-o e liga-o. */
 	static void arrancar(String[] args, Function<Areas, Actuator> fabrica) {
 		if (args.length != 3) {
 			System.err.println("Uso: IP PORTO Area");
@@ -112,7 +92,8 @@ public abstract class Actuator {
 		}
 		int porto = Utils.lerPorto(args[1]);
 		Areas area = Utils.lerArea(args[2]);
-		if (porto < 0 || area == null) return;
+		if (porto < 0 || area == null)
+			return;
 
 		Actuator atuador = fabrica.apply(area);
 		try {

@@ -11,10 +11,6 @@ import iscot.events.AreaVentilationOrderEvent;
 import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-/**
- * Atuador de ventilação: executa AreaVentilationOrderEvent da sua área.
- * Execução: java iscot.client.Ventilator IP PORTO Area
- */
 public class Ventilator extends Actuator {
 
 	private final VentilatorIcon ventilador = new VentilatorIcon();

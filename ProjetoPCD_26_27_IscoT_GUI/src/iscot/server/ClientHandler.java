@@ -19,18 +19,6 @@ import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.RegistrationEvent;
 import iscot.events.SensorEvent;
 
-/**
- * Thread dedicada a um cliente (enunciado, secção 1.1).
- *
- * Trata o registo inicial e depois fica num ciclo a ler eventos do cliente:
- *  - SensorEvent (de um sensor)        -> publica no tópico SENSOR;
- *  - HighLevelOrderEvent (de um decisor) -> publica no tópico DECIDER;
- *  - ReceptionConfirmationMessage      -> regista o consumo (countdown do latch).
- *
- * O envio de eventos para o cliente é feito pelo distribuidor do tópico através
- * de enviar(), protegido por um cadeado próprio do canal de saída para que
- * dois envios nunca se misturem no mesmo ObjectOutputStream.
- */
 public class ClientHandler extends Thread {
 
 	private final Socket socket;
@@ -45,7 +33,6 @@ public class ClientHandler extends Thread {
 	private Areas area;
 	private List<Class<? extends Event>> interesses = new ArrayList<>();
 
-	/** Eventos entregues a este cliente que ainda não foram confirmados. */
 	private final Map<Long, Delivery> pendentes = new HashMap<>();
 
 	public ClientHandler(Socket socket, Server server) {
@@ -58,9 +45,6 @@ public class ClientHandler extends Thread {
 	public void run() {
 		Topic subscrito = null;
 		try {
-			// Canais criados por ordem inversa à do cliente (aula de Programação em
-			// Rede): o servidor cria primeiro o de saída e faz flush, porque o
-			// construtor do ObjectInputStream do cliente bloqueia até ler o cabeçalho.
 			out = new ObjectOutputStream(socket.getOutputStream());
 			out.flush();
 			in = new ObjectInputStream(socket.getInputStream());
@@ -78,9 +62,7 @@ public class ClientHandler extends Thread {
 				tratar(recebido);
 			}
 		} catch (EOFException e) {
-			// o cliente fechou a ligação
 		} catch (IOException e) {
-			// ligação perdida
 		} catch (ClassNotFoundException e) {
 			server.log("Objeto desconhecido recebido de #" + deviceId + ": " + e.getMessage());
 		} catch (InterruptedException e) {
@@ -90,7 +72,6 @@ public class ClientHandler extends Thread {
 		}
 	}
 
-	/** Lê o RegistrationEvent, valida o tipo e responde com o ID (ou recusa). */
 	private boolean registar() throws IOException, ClassNotFoundException {
 		Object primeiro = in.readObject();
 		if (!(primeiro instanceof RegistrationEvent)) {
@@ -140,17 +121,14 @@ public class ClientHandler extends Thread {
 			return;
 		}
 		entrega.confirmar(confirmacao.getStatus() == ConfirmationStatus.OK);
-		server.log("Confirmação de #" + deviceId + " (" + tipo + ") para evento #"
-				+ confirmacao.getEvent().getId() + ": " + confirmacao.getStatus()
+		server.log("Confirmação de #" + deviceId + " (" + tipo + ") para evento #" + confirmacao.getEvent().getId()
+				+ ": " + confirmacao.getStatus()
 				+ (confirmacao.getDetalhe() != null ? " - " + confirmacao.getDetalhe() : ""));
 		if (tipo == Type.ACTUATOR) {
 			server.reencaminharParaOrigem(confirmacao);
 		}
 	}
 
-	// ---------------- usado pelo distribuidor do tópico ----------------
-
-	/** Este cliente quer receber o evento? (mesma área e classe de interesse) */
 	boolean interessadoEm(Event evento) {
 		if (evento.getArea() != area) {
 			return false;
@@ -166,10 +144,6 @@ public class ClientHandler extends Thread {
 		return false;
 	}
 
-	/**
-	 * Regista o evento como pendente e envia-o ao cliente. Se o envio falhar,
-	 * conta como não consumido (para o latch não ficar à espera em vão).
-	 */
 	void entregar(Event evento, Delivery entrega) {
 		synchronized (pendentes) {
 			pendentes.put(evento.getId(), entrega);
@@ -187,32 +161,36 @@ public class ClientHandler extends Thread {
 		}
 	}
 
-	/** Esquece um evento pendente (já considerado consumido ou expirado). */
 	void esquecer(long idEvento) {
 		synchronized (pendentes) {
 			pendentes.remove(idEvento);
 		}
 	}
 
-	/** Envia um objeto ao cliente; seguro para ser chamado por várias threads. */
 	void enviar(Object objeto) throws IOException {
 		synchronized (cadeadoSaida) {
 			out.writeObject(objeto);
-			out.reset(); // evita que o stream reutilize referências antigas em cache
+			out.reset();
 			out.flush();
 		}
 	}
 
-	int getDeviceId() { return deviceId; }
-	Type getTipo() { return tipo; }
-	Areas getArea() { return area; }
+	int getDeviceId() {
+		return deviceId;
+	}
 
-	/** Fecha a ligação e garante que nenhum latch fica à espera deste cliente. */
+	Type getTipo() {
+		return tipo;
+	}
+
+	Areas getArea() {
+		return area;
+	}
+
 	private void terminar(Topic subscrito) {
 		try {
 			socket.close();
 		} catch (IOException e) {
-			// já fechado
 		}
 		if (subscrito != null) {
 			subscrito.cancelarSubscricao(this);
@@ -237,7 +215,8 @@ public class ClientHandler extends Thread {
 		}
 		StringBuilder sb = new StringBuilder(" interesses=[");
 		for (int i = 0; i < interesses.size(); i++) {
-			if (i > 0) sb.append(", ");
+			if (i > 0)
+				sb.append(", ");
 			sb.append(interesses.get(i).getSimpleName());
 		}
 		return sb.append("]").toString();

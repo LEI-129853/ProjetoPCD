@@ -24,39 +24,24 @@ import iscot.events.HighLevelOrderEvent;
 import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.SensorEvent;
 
-/**
- * Código comum aos decisores.
- *
- * Liga-se ao servidor como DECIDER e subscreve, na sua área, as leituras de
- * um tipo de sensor. Para cada leitura:
- *   1. aplica a regra (decidir) e, se a decisão mudou, publica a ordem;
- *   2. confirma ao servidor que consumiu a leitura (ReceptionConfirmationMessage).
- * Recebe também, reencaminhadas pelo servidor, as confirmações dos atuadores
- * que executaram as suas ordens, e mostra-as no registo.
- */
 public abstract class Decider {
 
 	protected final Areas area;
 	private final HistoryPanel registo = new HistoryPanel("Registo do decisor", 12, 30);
 	private ServerConnection ligacao;
 
-	/** Última ordem enviada (só acedida pela thread de receção). */
 	private String ultimaOrdem = null;
 
 	protected Decider(Areas area) {
 		this.area = area;
 	}
 
-	/** Nome para o título da janela, p.ex. "Decisor de iluminação". */
 	protected abstract String nome();
 
-	/** Descrição da regra, mostrada na janela. */
 	protected abstract String regra();
 
-	/** Classe de leituras que este decisor consome. */
 	protected abstract Class<? extends SensorEvent> sensorDeInteresse();
 
-	/** Aplica a regra a uma leitura e devolve a ordem a dar (ou null). */
 	protected abstract HighLevelOrderEvent decidir(SensorEvent leitura);
 
 	private void receber(Event evento) {
@@ -64,9 +49,8 @@ public abstract class Decider {
 			tratarLeitura((SensorEvent) evento);
 		} else if (evento instanceof ReceptionConfirmationMessage) {
 			ReceptionConfirmationMessage c = (ReceptionConfirmationMessage) evento;
-			registo.adicionar("Atuador #" + c.getDeviceId() + " confirmou ordem #"
-					+ c.getEvent().getId() + ": " + c.getStatus()
-					+ (c.getDetalhe() != null ? " (" + c.getDetalhe() + ")" : ""));
+			registo.adicionar("Atuador #" + c.getDeviceId() + " confirmou ordem #" + c.getEvent().getId() + ": "
+					+ c.getStatus() + (c.getDetalhe() != null ? " (" + c.getDetalhe() + ")" : ""));
 		}
 	}
 
@@ -82,10 +66,9 @@ public abstract class Decider {
 				registo.adicionar("Erro a enviar ordem");
 			}
 		}
-		// regista no servidor o consumo da leitura (countdown do latch)
 		try {
-			ligacao.enviar(new ReceptionConfirmationMessage(leitura, ligacao.getDeviceId(), area,
-					ConfirmationStatus.OK, null));
+			ligacao.enviar(new ReceptionConfirmationMessage(leitura, ligacao.getDeviceId(), area, ConfirmationStatus.OK,
+					null));
 		} catch (IOException e) {
 			registo.adicionar("Erro a confirmar leitura");
 		}
@@ -116,11 +99,9 @@ public abstract class Decider {
 			janela.setVisible(true);
 		});
 
-		ligacao.iniciarRececao(this::receber,
-				() -> registo.adicionar("Ligação ao servidor perdida"));
+		ligacao.iniciarRececao(this::receber, () -> registo.adicionar("Ligação ao servidor perdida"));
 	}
 
-	/** Usado no main de cada decisor. */
 	static void arrancar(String[] args, Function<Areas, Decider> fabrica) {
 		if (args.length != 3) {
 			System.err.println("Uso: IP PORTO Area");
@@ -128,7 +109,8 @@ public abstract class Decider {
 		}
 		int porto = Utils.lerPorto(args[1]);
 		Areas area = Utils.lerArea(args[2]);
-		if (porto < 0 || area == null) return;
+		if (porto < 0 || area == null)
+			return;
 
 		Decider decisor = fabrica.apply(area);
 		try {

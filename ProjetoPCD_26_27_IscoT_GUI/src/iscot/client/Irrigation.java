@@ -11,10 +11,6 @@ import iscot.events.AreaIrrigationOrderEvent;
 import iscot.events.Event;
 import iscot.events.HighLevelOrderEvent;
 
-/**
- * Atuador de rega: executa AreaIrrigationOrderEvent da sua área (normalmente Garden).
- * Execução: java iscot.client.Irrigation IP PORTO Area
- */
 public class Irrigation extends Actuator {
 
 	private final IrrigationIcon rega = new IrrigationIcon();
@@ -24,10 +20,14 @@ public class Irrigation extends Actuator {
 	}
 
 	@Override
-	protected String nome() { return "Rega"; }
+	protected String nome() {
+		return "Rega";
+	}
 
 	@Override
-	protected JComponent componente() { return rega; }
+	protected JComponent componente() {
+		return rega;
+	}
 
 	@Override
 	protected List<Class<? extends Event>> ordensDeInteresse() {
