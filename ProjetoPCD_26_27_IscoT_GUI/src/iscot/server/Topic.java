@@ -43,7 +43,6 @@ public class Topic {
 
 	public void iniciarDistribuidor() {
 		Thread distribuidor = new Thread(this::distribuir, "Distribuidor-" + tipo);
-		distribuidor.setDaemon(true);
 		distribuidor.start();
 	}
 

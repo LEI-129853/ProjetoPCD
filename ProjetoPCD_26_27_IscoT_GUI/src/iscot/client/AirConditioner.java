@@ -17,6 +17,8 @@ public class AirConditioner extends Actuator {
 
 	private final ACIcon ac = new ACIcon();
 
+	private boolean ventilacaoPedida = false;
+
 	public AirConditioner(Areas area) {
 		super(area);
 	}
@@ -40,11 +42,16 @@ public class AirConditioner extends Actuator {
 	protected String executar(HighLevelOrderEvent ordem) {
 		if (ordem instanceof AreaTemperatureOrderEvent) {
 			AirConditioningMode modo = ((AreaTemperatureOrderEvent) ordem).getModo();
-			mudarModo(modo);
+			if (modo == AirConditioningMode.Desligado && ventilacaoPedida) {
+				mudarModo(AirConditioningMode.Ventilação);
+			} else {
+				mudarModo(modo);
+			}
 			return null;
 		}
 		if (ordem instanceof AreaVentilationOrderEvent) {
 			boolean ligar = ((AreaVentilationOrderEvent) ordem).isLigar();
+			ventilacaoPedida = ligar;
 			AirConditioningMode atual = ac.getModo();
 			if (ligar) {
 				if (atual == AirConditioningMode.Frio || atual == AirConditioningMode.Aquecimento) {

@@ -65,7 +65,6 @@ public class ServerConnection {
 				aoDesligar.run();
 			}
 		}, "Rececao-#" + deviceId);
-		rececao.setDaemon(true);
 		rececao.start();
 	}
 
@@ -73,7 +72,6 @@ public class ServerConnection {
 		try {
 			socket.close();
 		} catch (IOException e) {
-
 		}
 	}
 }
